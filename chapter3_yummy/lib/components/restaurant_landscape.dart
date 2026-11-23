@@ -16,7 +16,7 @@ class RestaurantLandscapeCard extends StatelessWidget {
       child: Row(
         children: [
           Image.asset(
-            restaurant.imageUrl,
+            'assets/restaurants/TheBluePrawn.webp',
             width: 120,
             height: 120,
             fit: BoxFit.cover,

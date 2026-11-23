@@ -32,7 +32,7 @@ class CategoryCard extends StatelessWidget {
                   top: Radius.circular(8.0),
                 ),
                 child: Image.asset(
-                  category.imageUrl,
+                  'assets/categories/dessert.png',
                 ),
               ),
 
