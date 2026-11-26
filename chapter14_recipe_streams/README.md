@@ -2,6 +2,8 @@
 
 Demo Recipe Finder dựa trên Chapter 14 của Flutter Apprentice. App hiển thị món đã lưu và nguyên liệu, còn web flowchart minh họa dữ liệu đi từ thao tác lưu đến giao diện.
 
+## Cách mở demo
+Chỉ cần mở sẵn emu, sau đó mở RUN_DEMO.cmd.
 ## Cấu trúc
 
 - `book_demo/` là project `final` gốc của Chapter 14 tại commit `eab864aa2aede9960caa7b2981249dfffb9fa7d0`.
