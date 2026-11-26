@@ -13,7 +13,7 @@ Demo Recipe Finder dựa trên Chapter 14 của Flutter Apprentice. App hiển t
 
 Cần cài Node.js, Android SDK và mở sẵn máy ảo Android. Nhấp đúp `RUN_DEMO.cmd`. Khi web báo app đã kết nối, bấm **Bắt đầu lượt mới**. Trong app, vào **Recipes → All**, mở một món và bấm bookmark. Chọn **Bookmarks** để xem món đã lưu, chọn **Groceries** để xem nguyên liệu.
 
-File chạy nhanh cần APK `book_demo_support/build/chapter14-book-flowchart.apk`. APK là file build cục bộ và không được đưa lên Git theo cấu hình hiện tại. Người nhận repo cần build lại từ source hoặc được cung cấp APK riêng trước khi dùng `RUN_DEMO.cmd`.
+File chạy nhanh cần APK `book_demo_support/build/chapter14-book-flowchart.apk`. Khi nộp bản ZIP để chạy demo, giữ file APK tại đúng đường dẫn này. APK dành cho máy ảo Android x86-64. APK không được đưa lên Git theo cấu hình hiện tại, vì vậy người nhận repo cần build lại hoặc được cung cấp APK riêng.
 
 ## Build từ source
 
