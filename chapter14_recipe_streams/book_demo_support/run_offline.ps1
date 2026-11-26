@@ -27,10 +27,9 @@ if ($FlowchartOrigin) {
     & (Join-Path $PSScriptRoot 'enable_presentation_catalog.ps1') -BuildProject $runProject
 }
 $runLib = Join-Path $runProject 'lib'
-foreach ($name in 'offline_main.dart', 'flowchart_repository.dart', 'presentation_recipe_service.dart') {
+foreach ($name in 'offline_main.dart', 'flowchart_repository.dart', 'presentation_recipe_service.dart', 'bookmark_repository.dart') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $runLib
 }
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../mobile_demo/lib/bookmark_repository.dart') -Destination $runLib
 Write-Output "Ban sao Android cua sach: $runProject"
 $previousJavaHome = $env:JAVA_HOME
 $previousAndroidHome = $env:ANDROID_HOME

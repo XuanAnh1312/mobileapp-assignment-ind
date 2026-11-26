@@ -10,8 +10,8 @@ const assets = new Map([
   ['/styles.css', ['styles.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/quinoa-salad.jpg', ['quinoa-salad.jpg', 'image/jpeg']],
-  ['/demo-photos/583898.jpg', ['../../mobile_demo/assets/photos/583898.jpg', 'image/jpeg']],
-  ['/demo-photos/737543.jpg', ['../../mobile_demo/assets/photos/737543.jpg', 'image/jpeg']],
+  ['/demo-photos/583898.jpg', ['583898.jpg', 'image/jpeg']],
+  ['/demo-photos/737543.jpg', ['737543.jpg', 'image/jpeg']],
 ]);
 const publicRoot = fileURLToPath(new URL('../public/', import.meta.url));
 const extensionRecipeIds = new Set(['296687', '737543', '583898']);
