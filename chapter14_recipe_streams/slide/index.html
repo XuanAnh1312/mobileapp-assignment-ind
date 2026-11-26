@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b27">
+  <title>Working with Streams · Chapter 14</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="slides.js" defer></script>
+</head>
+<body>
+  <main class="viewport" aria-label="Bộ slide Chapter 14">
+    <div class="frame">
+      <div class="deck">
+        <section class="slide cover" aria-labelledby="s1">
+          <div class="cover-copy">
+            <p class="eyebrow">FLUTTER APPRENTICE <span> / </span> CHAPTER 14</p>
+            <h1 id="s1">Làm việc<br>với <em>Stream</em></h1>
+            <p class="lead">Theo dõi dữ liệu từ một lần lưu món đến khi giao diện cập nhật.</p>
+            <p class="cover-question">Vì sao một lần bấm có thể cập nhật hai màn hình?</p>
+          </div>
+          <figure class="cover-photo">
+            <img src="assets/salad.jpg" alt="Salad quinoa với cải kale, cà chua và bắp">
+            <figcaption>Recipe Finder <span>Quinoa Kale Tomato Corn Salad</span></figcaption>
+          </figure>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Giả sử em vừa tìm thấy món salad muốn nấu và bấm lưu. Em muốn thấy món đó trong Bookmarks, đồng thời thấy nguyên liệu trong Groceries. Hai màn hình sẽ nhận dữ liệu mới bằng cách nào?</p>
+            <p>Em sẽ giải thích Stream trước, rồi bấm thử trên Recipe Finder để mọi người nhìn thấy dữ liệu đổi.</p>
+          </template>
+        </section>
+
+        <section class="slide" aria-labelledby="s2">
+          <header class="slide-head">
+            <p class="eyebrow">VẤN ĐỀ CỦA RECIPE FINDER</p>
+            <h2 id="s2">Một lần lưu,<br>hai màn hình cần dữ liệu mới</h2>
+          </header>
+          <div class="fork problem" aria-label="Lưu salad làm thay đổi Bookmarks và Groceries">
+            <div class="event"><span>THAO TÁC</span><strong>Lưu salad</strong></div>
+            <div class="split" aria-hidden="true"></div>
+            <div class="branch">
+              <article class="card">
+                <h3>Bookmarks</h3>
+                <p>Món đã lưu</p>
+                <div class="value"><img src="assets/salad.jpg" alt="">Salad quinoa</div>
+              </article>
+              <article class="card">
+                <h3>Groceries</h3>
+                <p>Nguyên liệu cần mua</p>
+                <div class="value chips"><span>quinoa</span><span>bắp</span><span>cải kale</span></div>
+              </article>
+            </div>
+          </div>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Bookmarks chỉ cần danh sách các món em đã lưu. Groceries cần danh sách nguyên liệu của các món đó. Từ một thao tác lưu, app có hai danh sách cần cập nhật.</p>
+            <p>Câu hỏi của chương này là làm sao để các màn hình nhận được giá trị mới mỗi khi dữ liệu thay đổi.</p>
+          </template>
+        </section>
+
+        <section class="slide" aria-labelledby="s3">
+          <header class="slide-head">
+            <p class="eyebrow">DART BẤT ĐỒNG BỘ</p>
+            <h2 id="s3">Future và Stream</h2>
+            <p class="lead">So sánh số lần dữ liệu có thể đến sau khi bắt đầu.</p>
+          </header>
+          <div class="columns comparison">
+            <article class="card">
+              <h3><code>Future&lt;T&gt;</code></h3>
+              <p>Một kết quả hoặc lỗi cho một lần thực hiện.</p>
+              <div class="track one"><span>Mở chi tiết</span><i aria-hidden="true"></i><strong>Chi tiết món</strong></div>
+              <p class="example"><code>Future&lt;Recipe&gt;</code></p>
+            </article>
+            <article class="card mint">
+              <h3><code>Stream&lt;T&gt;</code></h3>
+              <p>Các sự kiện có thể đến nhiều lần theo thời gian.</p>
+              <div class="track many"><strong>[Salad]</strong><i aria-hidden="true"></i><strong>[Salad, Phở]</strong><i aria-hidden="true"></i><strong>[Phở]</strong></div>
+              <p class="example"><code>Stream&lt;List&lt;Recipe&gt;&gt;</code></p>
+            </article>
+          </div>
+          <p class="takeaway">Ở Bookmarks, mỗi sự kiện chứa <strong>cả danh sách món hiện tại</strong>.</p>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Mỗi lần gọi lấy chi tiết một món, Future cho em kết quả của lần gọi đó. Nếu gọi lại, em có một Future khác. Khi lắng nghe Stream, cùng một lần đăng ký có thể nhận nhiều cập nhật.</p>
+            <p>Đọc ba mốc bên phải. Lần thứ hai phát [Salad, Phở], vì dữ liệu của mỗi sự kiện ở ví dụ này là cả danh sách.</p>
+          </template>
+        </section>
+
+        <section class="slide dark" aria-labelledby="s4">
+          <header class="slide-head">
+            <p class="eyebrow">PHÁT VÀ NHẬN DỮ LIỆU</p>
+            <h2 id="s4">Từ <em>sink.add()</em> đến <em>listen()</em></h2>
+            <p class="lead">Controller tạo Stream và cung cấp chỗ để đưa dữ liệu vào.</p>
+          </header>
+          <div class="pipeline delivery" aria-label="Controller đưa dữ liệu qua Stream đến bên lắng nghe">
+            <div><small>ĐƯA VÀO</small><strong>sink.add()</strong></div>
+            <b aria-hidden="true">→</b>
+            <div><small>TRUYỀN ĐI</small><strong>Stream&lt;T&gt;</strong></div>
+            <b aria-hidden="true">→</b>
+            <div><small>NHẬN</small><strong>listen()</strong></div>
+          </div>
+          <pre class="code"><code><span class="kw">final</span> controller = StreamController&lt;List&lt;Recipe&gt;&gt;();
+<span class="kw">final</span> subscription = controller.stream.listen(capNhatDanhSach);
+controller.sink.<span class="fn">add</span>(danhSachMoi);</code></pre>
+          <p class="caption">Ví dụ rút gọn. <code>subscription</code> là lần đăng ký nghe.</p>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Chỉ ba dòng. Dòng một tạo controller. Dòng hai đăng ký nghe stream và lấy về subscription. Dòng ba đưa danh sách mới vào stream. Khi sự kiện tới, hàm cập nhật danh sách sẽ được gọi.</p>
+            <p>Em gọi <code>subscription.cancel()</code> khi bên nghe không còn cần dữ liệu. Bên phát gọi <code>controller.close()</code> khi nó kết thúc việc phát.</p>
+          </template>
+        </section>
+
+        <section class="slide" aria-labelledby="s5">
+          <header class="slide-head">
+            <p class="eyebrow">LOẠI STREAM</p>
+            <h2 id="s5">Ai được đăng ký nghe?</h2>
+          </header>
+          <div class="columns audiences">
+            <article class="card">
+              <h3>Single-subscription</h3>
+              <p>Một lần đăng ký trong vòng đời của Stream.</p>
+              <div class="audience-flow"><span>Stream</span><b aria-hidden="true">→</b><span>Bên nghe A</span></div>
+              <p class="example">Ví dụ: đọc một tệp theo từng phần.</p>
+            </article>
+            <article class="card mint">
+              <h3>Broadcast</h3>
+              <p>Nhiều bên có thể nghe cùng lúc.</p>
+              <div class="audience-flow"><span>Stream</span><b aria-hidden="true">→</b><div><span>Bên nghe A</span><span>Bên nghe B</span></div></div>
+              <p class="example">Trong sách dùng <code>asBroadcastStream()</code>.</p>
+            </article>
+          </div>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Hai loại này khác nhau ở số lần và số bên được đăng ký nghe. Với single-subscription, sau khi hủy lần nghe đầu tiên cũng không thể đăng ký lại trên chính stream đó. Với broadcast, các bên nhận sự kiện trong thời gian mình đang nghe.</p>
+            <p>Trong chương, repository chuyển cả stream món và stream nguyên liệu thành broadcast. Broadcast không tự phát lại sự kiện cũ. Repository có callback <code>onListen</code> để chủ động đưa dữ liệu hiện tại vào luồng khi bắt đầu có người nghe.</p>
+          </template>
+        </section>
+
+        <section class="slide" aria-labelledby="s6">
+          <header class="slide-head">
+            <p class="eyebrow">CÁCH SÁCH ÁP DỤNG</p>
+            <h2 id="s6">Repository phát hai danh sách</h2>
+          </header>
+          <div class="fork repository" aria-label="MemoryRepository phát danh sách món và danh sách nguyên liệu">
+            <div class="event"><span>CẬP NHẬT DỮ LIỆU</span><strong>MemoryRepository</strong></div>
+            <div class="split" aria-hidden="true"></div>
+            <div class="branch">
+              <article class="card">
+                <code>Stream&lt;List&lt;Recipe&gt;&gt;</code>
+                <h3>Bookmarks</h3>
+                <p><code>watchAllRecipes()</code></p>
+              </article>
+              <article class="card mint">
+                <code>Stream&lt;List&lt;Ingredient&gt;&gt;</code>
+                <h3>Groceries</h3>
+                <p><code>watchAllIngredients()</code></p>
+              </article>
+            </div>
+          </div>
+          <p class="takeaway">Lưu món → thêm món và nguyên liệu → phát danh sách mới.</p>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Trong <code>book_demo/lib/data/repositories/memory_repository.dart</code>, hàm <code>insertRecipe()</code> thêm món vào danh sách rồi phát danh sách mới. Hàm đó cũng lấy nguyên liệu của món và gọi <code>insertIngredients()</code>. Danh sách nguyên liệu được phát qua controller thứ hai.</p>
+            <p>Khi bỏ lưu, repository xóa món và các nguyên liệu gắn với món đó. Mỗi màn hình lấy stream tương ứng qua phương thức <code>watch…</code>.</p>
+          </template>
+        </section>
+
+        <section class="slide" aria-labelledby="s7">
+          <header class="slide-head">
+            <p class="eyebrow">GIAO DIỆN FLUTTER</p>
+            <h2 id="s7">Hai cách nhận cùng một kiểu cập nhật</h2>
+          </header>
+          <div class="columns receivers">
+            <article class="card">
+              <h3>Bookmarks</h3>
+              <p><code>StreamBuilder</code> nhận danh sách món.</p>
+              <pre class="code"><code>stream: recipeStream,
+builder: (context, snapshot) {
+  <span class="kw">final</span> recipes = snapshot.data ?? [];
+  <span class="comment">// Dựng danh sách món</span>
+}</code></pre>
+              <p class="caption"><code>snapshot.data</code> là dữ liệu hiện có của Stream.</p>
+            </article>
+            <article class="card mint">
+              <h3>Groceries</h3>
+              <p><code>listen()</code> nhận danh sách nguyên liệu.</p>
+              <pre class="code"><code>ingredientStream.listen((items) {
+  setState(() {
+    currentIngredients = items;
+  });
+});</code></pre>
+              <p class="caption"><code>setState()</code> báo Flutter cần dựng lại màn hình.</p>
+            </article>
+          </div>
+          <p class="caption">Hai đoạn code rút gọn từ luồng xử lý trong sách.</p>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Ở Bookmarks, <code>StreamBuilder</code> quản lý việc lắng nghe và truyền <code>snapshot</code> cho hàm dựng giao diện. Snapshot cho biết dữ liệu hiện có, lỗi nếu có và trạng thái kết nối với stream. Code gốc còn kiểm tra <code>ConnectionState.active</code>.</p>
+            <p>Ở Groceries, màn hình tự dùng <code>listen()</code>. Khi nhận danh sách, nó lưu danh sách mới vào trạng thái và gọi <code>setState()</code>.</p>
+          </template>
+        </section>
+
+        <section class="slide dark" aria-labelledby="s8">
+          <header class="slide-head">
+            <p class="eyebrow">ĐỌC DỮ LIỆU THEO THỜI GIAN</p>
+            <h2 id="s8">Ba thao tác, ba danh sách mới</h2>
+          </header>
+          <ol class="sequence">
+            <li><div><span>Thao tác 1</span><strong>Lưu salad</strong></div><span class="arrow" aria-hidden="true">→</span><code>[Salad]</code></li>
+            <li><div><span>Thao tác 2</span><strong>Lưu thêm phở gà</strong></div><span class="arrow" aria-hidden="true">→</span><code>[Salad, Phở gà]</code></li>
+            <li><div><span>Thao tác 3</span><strong>Bỏ lưu salad</strong></div><span class="arrow" aria-hidden="true">→</span><code>[Phở gà]</code></li>
+          </ol>
+          <p class="takeaway">Sau lần cuối, Groceries chỉ còn nguyên liệu của phở gà.</p>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Đọc lần lượt từng hàng. Thêm phở là thêm một món vào danh sách đang có salad. Bỏ salad là phát danh sách còn phở. Cùng một stream phát ba giá trị theo thời gian.</p>
+            <p>Có thể hỏi lớp trước khi chỉ vào hàng cuối: “Nếu bỏ salad, danh sách được phát là gì?”</p>
+          </template>
+        </section>
+
+        <section class="slide" aria-labelledby="s9">
+          <header class="slide-head">
+            <p class="eyebrow">BẢN TRÌNH CHIẾU</p>
+            <h2 id="s9">Vì sao có thêm web flowchart?</h2>
+            <p class="lead">Web ghi lại đường đi của dữ liệu để cả lớp theo dõi từng bước.</p>
+          </header>
+          <div class="demo-map">
+            <article class="card">
+              <p class="eyebrow">PHẦN TRONG SÁCH</p>
+              <h3>Stream bên trong app</h3>
+              <p><code>MemoryRepository</code> phát danh sách mới đến Bookmarks và Groceries.</p>
+            </article>
+            <article class="card mint">
+              <p class="eyebrow">PHẦN BỔ SUNG KHI DEMO</p>
+              <h3>Backend và web</h3>
+              <p>App gửi thao tác lưu. Backend gửi danh sách mới về bằng <strong>SSE</strong> và báo tiến trình cho web.</p>
+            </article>
+          </div>
+          <div class="summary-line"><strong>SSE</strong> chuyển dữ liệu qua mạng <span aria-hidden="true">→</span> <strong>Dart Stream</strong> chuyển cập nhật trong app</div>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Giải thích để lớp biết phần nào thuộc Chapter 14. Sách dùng repository trong app để phát hai stream. Bản trình chiếu bổ sung backend và web để quan sát thao tác. App sử dụng giao diện sách cùng danh mục mẫu cho buổi demo.</p>
+            <p>Chương cũng hướng dẫn chuyển giữa dịch vụ Spoonacular và MockService. Cả hai cùng cung cấp dữ liệu qua ServiceInterface. Danh mục ba món trong buổi trình chiếu dùng dữ liệu cục bộ qua cùng interface.</p>
+            <p>SSE viết tắt của Server-Sent Events. Ở đây SSE đưa dữ liệu từ backend tới app. Khi app nhận dữ liệu, Dart Stream chuyển thay đổi tới phần đang lắng nghe trong app.</p>
+          </template>
+        </section>
+
+        <section class="slide demo" aria-labelledby="s10">
+          <header class="slide-head">
+            <p class="eyebrow">DEMO TRỰC TIẾP</p>
+            <h2 id="s10">Từ nút lưu đến giao diện</h2>
+          </header>
+          <div class="demo-layout">
+            <ol class="demo-steps">
+              <li><strong>Lưu salad</strong><span>Dừng ở 5/6. Mở Bookmarks để thấy web lên 6/6.</span></li>
+              <li><strong>Lưu thêm phở gà</strong><span>Chỉ vào hai món trong Bookmarks và nguyên liệu trong Groceries.</span></li>
+              <li><strong>Bỏ lưu salad</strong><span>So sánh Trước / Sau trên web. Groceries còn nguyên liệu của phở.</span></li>
+            </ol>
+            <aside class="demo-spotlight">
+              <img src="assets/pho.jpg" alt="Một tô phở gà">
+              <p>Trước khi demo, bấm <strong>Bắt đầu lượt mới</strong> trên web.</p>
+              <a href="http://127.0.0.1:8788/" target="_blank" rel="noopener">Mở flowchart <span aria-hidden="true">↗</span></a>
+            </aside>
+          </div>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Trước khi thuyết trình, mở máy ảo và chạy <code>RUN_DEMO.cmd</code>. Đặt máy ảo và trình duyệt cạnh nhau. Chờ web báo App sách đã kết nối rồi bấm Bắt đầu lượt mới.</p>
+            <p>Trong Recipes → All, mở salad và bấm bookmark. Ở 5/6, nói “app đã nhận danh sách”. Mở Bookmarks để cho thấy bước cập nhật giao diện. Quay về All, lưu Chicken Pho, rồi mở Bookmarks và Groceries. Cuối cùng mở salad từ Bookmarks, bấm biểu tượng đã tô để bỏ lưu.</p>
+            <p>Nếu thời gian ngắn, làm kỹ lượt lưu salad. Khi máy ảo chưa sẵn sàng, dùng Tập thử trên web và giới thiệu đó là dữ liệu mô phỏng.</p>
+          </template>
+        </section>
+
+        <section class="slide dark closing" aria-labelledby="s11">
+          <header class="slide-head">
+            <p class="eyebrow">KẾT LUẬN</p>
+            <h2 id="s11">Dữ liệu mới đến,<br><em>giao diện cập nhật.</em></h2>
+          </header>
+          <div class="pipeline closing-flow" aria-label="Repository phát dữ liệu, Stream truyền, giao diện cập nhật">
+            <div><small>01</small><strong>Repository<br>đổi danh sách</strong></div>
+            <b aria-hidden="true">→</b>
+            <div><small>02</small><strong>Stream<br>phát dữ liệu mới</strong></div>
+            <b aria-hidden="true">→</b>
+            <div><small>03</small><strong>Màn hình<br>cập nhật</strong></div>
+          </div>
+          <footer class="references">
+            <span>Tài liệu</span>
+            <a href="https://assets.koenig.kodeco.com/books/flutter-apprentice/v4.0/chapters/14-working-with-streams" target="_blank" rel="noopener">Flutter Apprentice · Chapter 14</a>
+            <a href="https://dart.dev/libraries/async/using-streams" target="_blank" rel="noopener">Dart · Streams</a>
+            <a href="https://api.flutter.dev/flutter/widgets/StreamBuilder-class.html" target="_blank" rel="noopener">Flutter · StreamBuilder</a>
+          </footer>
+          <div class="slide-author"><p>Nguyễn Phạm Xuân Anh - 089306017838</p></div>
+          <template class="notes">
+            <p>Quay lại câu hỏi ban đầu. Hai màn hình cập nhật vì repository phát hai danh sách mới, và mỗi màn hình nhận được danh sách mình cần.</p>
+            <p>Nếu được hỏi có cần backend để dùng Stream không, giải thích rằng stream món và stream nguyên liệu của sách hoạt động ngay trong app. Backend trong demo giúp quan sát đường đi qua mạng.</p>
+          </template>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <aside id="speaker-notes" class="speaker-notes" aria-label="Ghi chú lời nói" hidden>
+    <h2>Ghi chú lời nói</h2>
+    <div id="note-content"></div>
+  </aside>
+
+  <nav class="controls" aria-label="Điều khiển trình chiếu">
+    <div class="controls-group">
+      <button id="previous" type="button" aria-label="Slide trước" title="Slide trước · ←">←</button>
+      <output id="page" aria-live="polite"></output>
+      <button id="next" type="button" aria-label="Slide sau" title="Slide sau · →">→</button>
+    </div>
+    <div class="controls-group">
+      <button id="overview" type="button" title="Mục lục · O">Mục lục</button>
+      <button id="notes" type="button" aria-pressed="false" title="Ghi chú · N">Ghi chú</button>
+      <button id="fullscreen" type="button" title="Toàn màn hình · F">Toàn màn hình</button>
+      <button id="print" type="button">In / PDF</button>
+    </div>
+  </nav>
+  <dialog id="outline">
+    <div class="outline-header"><h2>Mục lục slide</h2><button id="close-outline" type="button" aria-label="Đóng mục lục">×</button></div>
+    <ol id="outline-list"></ol>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,13 @@
+name: book_demo_support
+publish_to: none
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  recipes:
+    path: ../book_demo
+  chopper: ^6.1.4
+  flutter_riverpod: ^2.3.6
+  http: ^1.1.0
+  shared_preferences: ^2.2.0

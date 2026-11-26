@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Recipe Finder · Luồng bookmark</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <div>
+        <p class="eyebrow">Flutter Apprentice · Chapter 14</p>
+        <h1>Lưu món bằng Stream</h1>
+        <p class="subtitle">Lưu hai món rồi bỏ lưu một món để xem Stream cập nhật Bookmarks và Groceries.</p>
+      </div>
+      <div class="connections">
+        <span class="status" id="server-status" role="status">Đang kết nối backend</span>
+        <span class="status" id="mobile-status">Chờ app Android</span>
+      </div>
+    </header>
+
+    <div class="toolbar" aria-label="Chế độ trình chiếu">
+      <button id="follow" type="button" aria-pressed="true">Theo dõi trực tiếp</button>
+      <button id="practice" type="button" aria-pressed="false">Tập thử trên web</button>
+      <button id="fullscreen" type="button">Toàn màn hình</button>
+    </div>
+
+    <section class="guide" aria-label="Hướng dẫn thao tác">
+      <img id="recipe-photo" src="/quinoa-salad.jpg" alt="" width="88" height="68" hidden>
+      <div>
+        <p id="guide-title">Thao tác trên máy ảo</p>
+        <p id="instructions" class="subtitle" role="status">Đang kết nối với demo.</p>
+      </div>
+      <button id="reset" type="button" disabled>Bắt đầu lượt mới</button>
+      <select id="practice-scenario" aria-label="Tình huống tập thử" hidden>
+        <option value="0">Lưu salad</option>
+        <option value="1">Lưu thêm phở gà</option>
+        <option value="2">Bỏ lưu salad</option>
+      </select>
+    </section>
+    <p id="notice" role="status"></p>
+
+    <div class="workspace">
+      <section class="panel flow" aria-labelledby="flow-title">
+        <div class="panel-title">
+          <h2 id="flow-title">Đường đi của dữ liệu</h2>
+          <span id="progress" role="status">0/6 bước</span>
+        </div>
+        <ol id="flow-list"></ol>
+      </section>
+
+      <section class="panel details" aria-labelledby="step-title">
+        <div class="panel-title">
+          <span id="step-layer" class="layer">Android</span>
+          <time id="step-time"></time>
+        </div>
+        <h2 id="step-title">Thao tác trên Android</h2>
+        <p id="step-description"></p>
+        <dl id="step-data"></dl>
+        <p id="chapter-note" class="chapter-note" hidden></p>
+        <div class="playback">
+          <button id="previous" type="button">Bước trước</button>
+          <button id="next" type="button">Bước sau</button>
+          <button id="replay" type="button">Phát chậm</button>
+        </div>
+        <details id="technical">
+          <summary>Xem dữ liệu JSON</summary>
+          <pre id="payload"></pre>
+        </details>
+      </section>
+    </div>
+    <div class="history" id="history-controls">
+      <label for="trace-select">Lịch sử lượt thao tác</label>
+      <select id="trace-select" disabled>
+        <option value="">Chưa có thao tác</option>
+      </select>
+    </div>
+  </main>
+</body>
+</html>
